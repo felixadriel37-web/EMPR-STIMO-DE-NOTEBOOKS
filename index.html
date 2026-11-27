@@ -815,6 +815,7 @@
     .chip{flex:1;min-width:46px;text-align:center;padding:9px 6px;border:1px solid var(--border);border-radius:99px;font-size:.78rem;font-weight:800;color:var(--text-muted);background:var(--background);cursor:pointer;user-select:none;transition:all .2s}
     .chip.selected{background:var(--blue);border-color:var(--blue);color:#fff}
     .hint{font-size:.78rem;font-weight:700;color:var(--blue);margin-top:6px}
+    .hint.muted{color:var(--text-muted);font-weight:600}
     .badge.agendado{background:var(--blue-light);color:var(--blue);border:1px solid var(--border-strong)}
     .badge.fim{background:var(--blue-soft);color:var(--text-muted);border:1px solid var(--border)}
     .card.agendado::before{background:var(--blue)}
@@ -995,7 +996,7 @@
           <div><label class="form-label" for="resHi">Hora de retirada</label><input type="time" id="resHi" class="input-field"></div>
           <div><label class="form-label" for="resHf">Hora de devolução</label><input type="time" id="resHf" class="input-field"></div>
         </div>
-        <div class="form-group"><label class="form-label">Dias da semana</label><div class="chips" id="diasBox"></div></div>
+        <div class="form-group"><label class="form-label">Dias de empréstimo (opcional)</label><div class="chips" id="diasBox"></div><div class="hint muted">Deixe todos desmarcados para valer todos os dias do período</div></div>
         <div class="form-group"><label class="form-label" for="resQtd">Quantidade de notebooks</label>
           <input type="number" id="resQtd" class="input-field" min="1" placeholder="Ex: 20"><div class="hint" id="dispInfo"></div></div>
         <div class="form-group"><label class="form-label" for="resSala">Sala</label>
@@ -1030,6 +1031,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPGPtuIJvnBvCLmlTQDxYSz4vwHzLS1epDynmHnXOK1wFDFTutJzkk_jgLVyeeVl5r/exec";
     const TOTAL = 70, DN = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+    const diasArr = s => s && String(s).trim() ? String(s).split(",") : ["0","1","2","3","4","5","6"]; // vazio = todos os dias (campo opcional)
     const SALAS = ["1º andar","2º andar","Térreo","1º subsolo","2º subsolo","Arena"];
     const CURSOS = {"Saúde":["Biomedicina","Educação Física","Enfermagem","Farmácia","Fisioterapia","Medicina","Medicina Veterinária","Nutrição","Odontologia","Psicologia"],
       "Negócios":["Administração","Ciências Contábeis","Gestão Comercial","Gestão de RH","Gestão Financeira","Gestão Pública","Logística","Marketing","Processos Gerenciais"],
@@ -1046,7 +1048,7 @@
     const hm = d => d.toTimeString().slice(0,5);
     const br = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split("-").reverse().join("/") : (s || "—");
     const dt = b => !b.de && !b.ate ? "—" : (!b.de || !b.ate) ? br(b.de || b.ate) : (b.de === b.ate ? br(b.de) : `${br(b.de)} a ${br(b.ate)}`);
-    const diasTxt = b => { const d = b.dias.split(","); return d.length === 7 ? "Todos os dias" : d.map(i => DN[i]).join(", "); };
+    const diasTxt = b => { const d = diasArr(b.dias); return d.length === 7 ? "Todos os dias" : d.map(i => DN[i]).join(", "); };
     const localTxt = b => b.local === "Outros" ? (b.localOutro ? "Outros: " + b.localOutro : "Outros") : b.local;
     const cur = () => lista.find(b => b.id === curId);
     const fmtTs = s => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? br(s.slice(0,10)) + " às " + s.slice(11,16) : (s || "—");
@@ -1077,10 +1079,10 @@
 
     /* Pico de notebooks em uso simultâneo durante o período de n (mesma lógica do servidor) */
     function pico(n, o) {
-      let p = 0; const ds = n.dias.split(",");
+      let p = 0; const ds = diasArr(n.dias);
       datas(n.de, n.ate).forEach(([d, w]) => {
         if (!ds.includes("" + w)) return;
-        const a = o.filter(x => x.de <= d && x.ate >= d && x.dias.split(",").includes("" + w) && x.hIni < n.hFim && n.hIni < x.hFim);
+        const a = o.filter(x => x.de <= d && x.ate >= d && diasArr(x.dias).includes("" + w) && x.hIni < n.hFim && n.hIni < x.hFim);
         [n.hIni, ...a.map(x => x.hIni)].filter(t => t >= n.hIni).forEach(t => {
           p = Math.max(p, a.filter(x => x.hIni <= t && t < x.hFim).reduce((s, x) => s + x.qtd, 0));
         });
@@ -1090,9 +1092,16 @@
     function estado(b) {
       if (b.status === "ENCERRADO") return "encerrado";
       const n = new Date(), d = iso(n), t = hm(n);
+      if (b.de > d) return "agendado"; // começa no futuro
       if (b.ate < d || (b.ate === d && t >= b.hFim)) return "concluido";
-      if (b.de <= d && b.dias.split(",").includes("" + n.getDay()) && b.hIni <= t && t < b.hFim) return "uso";
-      return "agendado";
+      const ds = diasArr(b.dias);
+      if (!ds.includes("" + n.getDay())) {
+        // hoje não é um dos dias escolhidos: só resta "agendado" se ainda houver dia escolhido depois de hoje
+        return datas(d, b.ate).some(([x, w]) => x > d && ds.includes("" + w)) ? "agendado" : "concluido";
+      }
+      if (b.hIni <= t && t < b.hFim) return "uso";
+      // hoje é dia escolhido, mas fora da janela: agendado se resta a janela de hoje ou um dia futuro; senão, concluído
+      return (datas(d, b.ate).some(([x, w]) => x > d && ds.includes("" + w)) || t < b.hIni) ? "agendado" : "concluido";
     }
 
     /* ---------- login / rede ---------- */
@@ -1194,8 +1203,8 @@
         dias: [...document.querySelectorAll(".chip.selected")].map(c => c.dataset.d).join(","), obs: $("resObs").value.trim() };
     }
     function disp(f) {
-      if (!f.de || !f.ate || f.de > f.ate || !f.hIni || !f.hFim || f.hIni >= f.hFim || !f.dias) return null;
-      return TOTAL - pico(f, lista.filter(b => b.id !== f.id && b.status !== "ENCERRADO"));
+      if (!f.de || !f.ate || f.de > f.ate || !f.hIni || !f.hFim || f.hIni >= f.hFim) return null;
+      return TOTAL - pico(f, lista.filter(b => b.id !== f.id && b.status !== "ENCERRADO" && estado(b) !== "concluido"));
     }
     function refreshDisp() {
       const d = disp(getForm());
@@ -1210,7 +1219,7 @@
       $("resCurso").value = b && b.tipo === "Professor" ? b.curso : ""; $("resSetor").value = b && b.tipo !== "Professor" ? b.curso : "";
       const h = iso(new Date());
       $("resDe").value = b ? b.de : h; $("resAte").value = b ? b.ate : h; $("resHi").value = b ? b.hIni : "08:00"; $("resHf").value = b ? b.hFim : "12:00";
-      const ds = b ? b.dias.split(",") : ["0","1","2","3","4","5","6"];
+      const ds = b ? diasArr(b.dias) : []; // novo agendamento começa com os dias desmarcados (opcional)
       document.querySelectorAll(".chip").forEach(c => c.classList.toggle("selected", ds.includes(c.dataset.d)));
       $("resSala").value = b ? (b.local === "Outros" && b.localOutro ? b.localOutro : b.local) : "";
       $("resQtd").value = b ? b.qtd : ""; $("resObs").value = b ? b.obs : "";
@@ -1223,7 +1232,6 @@
       if (!f.curso) return f.tipo === "Professor" ? "Selecione o curso" : "Informe o setor";
       if (!f.de || !f.ate || f.de > f.ate) return "Período inválido";
       if (!f.hIni || !f.hFim || f.hIni >= f.hFim) return "Horário inválido";
-      if (!f.dias || !datas(f.de, f.ate).some(x => f.dias.split(",").includes("" + x[1]))) return "Escolha ao menos um dia dentro do período";
       if (!f.local) return "Informe a sala";
       if (f.qtd < 1) return "Informe a quantidade";
       if (f.qtd > d) return `Só há ${d} notebooks disponíveis neste período`;
