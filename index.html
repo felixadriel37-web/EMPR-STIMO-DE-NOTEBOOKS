@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b55ff" />
+  <title>Gestão de Notebooks</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Google Fonts: Sora e Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #0b55ff;
+      --blue-dark: #003fc7;
+      --blue-light: #eaf0ff;
+      --blue-soft: #f5f8ff;
+
+      --green: #32f500;
+      --green-dark: #24c900;
+      --green-soft: #eafbe6;
+      --green-text: #116800;
+
+      --red: #ff3b30;
+      --red-soft: #ffebeb;
+      --red-text: #c00f0c;
+
+      --white: #ffffff;
+      --background: #f7f9ff;
+
+      --text: #071b41;
+      --text-muted: #64748b;
+
+      --border: #dce5f7;
+      --border-strong: #bfd0f5;
+
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+
+      --shadow-sm: 0 4px 15px rgba(7, 27, 65, 0.04);
+      --shadow-md: 0 12px 30px rgba(7, 27, 65, 0.07);
+      --shadow-lg: 0 24px 50px rgba(7, 27, 65, 0.14);
+      --shadow-hover: 0 20px 40px rgba(11, 85, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(11, 85, 255, 0.06), transparent 30%),
+        var(--background);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding-bottom: 110px;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-title h1, .stat-value, .card-title, .modal h2 {
+      font-family: 'Sora', sans-serif;
+    }
+
+    /* Barra Decorativa Superior */
+    .top-accent {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(
+        90deg,
+        var(--blue) 0%,
+        var(--blue) 78%,
+        var(--green) 78%,
+        var(--green) 100%
+      );
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-symbol {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(11, 85, 255, 0.22);
+    }
+
+    .brand-symbol svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .brand-title p {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(50, 245, 0, 0.2);
+    }
+
+    .dot.sync {
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(11, 85, 255, 0.2);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .btn-calendly-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.78rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-calendly-header:hover {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+
+    /* Container Principal */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* Cards de Resumo */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .stat-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon.green {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .stat-icon.red {
+      background: var(--red-soft);
+      color: var(--red-text);
+    }
+
+    .stat-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Títulos das Seções */
+    .section-header {
+      display: flex;
+      align-items: center;
+      margin: 36px 0 18px;
+    }
+
+    .section-header h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--blue);
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .section-header .line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: 16px;
+    }
+
+    /* Grid de Salas */
+    .grid {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+    }
+
+    @media (min-width: 920px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 580px) and (max-width: 919px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 579px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card da Sala */
+    .card {
+      position: relative;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--blue);
+    }
+
+    .card.disponivel::before {
+      background: var(--green);
+    }
+
+    .card.ocupada::before {
+      background: var(--red);
+    }
+
+    .card.ocupada {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .badge.livre {
+      background: var(--green-soft);
+      color: var(--green-text);
+      border: 1px solid rgba(36, 201, 0, 0.2);
+    }
+
+    .badge.ocupada {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: 1px solid rgba(255, 59, 48, 0.2);
+    }
+
+    .card-body {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-body strong {
+      display: block;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-info-chip {
+      display: inline-flex;
+      background: var(--blue-soft);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 2px 4px 4px 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-cta-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .card:hover .card-cta-free {
+      text-decoration: underline;
+    }
+
+    /* Barra de Navegação Inferior */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      align-items: center;
+      z-index: 90;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px 20px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 27, 65, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: modalUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalUp {
+      from { transform: translateY(16px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal h2 {
+      margin: 0 0 20px;
+      font-size: 1.35rem;
+      color: var(--blue);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      background: var(--background);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(11, 85, 255, 0.12);
+    }
+
+    .segmented-control {
+      display: flex;
+      background: var(--background);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .segmented-option {
+      flex: 1;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      border-radius: 99px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .segmented-option.selected {
+      background: var(--white);
+      color: var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .segmented-option input {
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--blue-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #061b00;
+      box-shadow: 0 8px 20px rgba(50, 245, 0, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #3cff0d;
+    }
+
+    .btn-warning {
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(11, 85, 255, 0.25);
+    }
+
+    .btn-warning:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(255, 59, 48, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: #e02d24;
+    }
+
+    /* Card de Detalhes */
+    .detail-card {
+      background: var(--blue-soft);
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .detail-value {
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    /* Tela de Login */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: #031430;
+      background: radial-gradient(circle at 50% 30%, #082657 0%, #031430 100%);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 44px 32px;
+      border-radius: 28px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      color: var(--white);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+
+    .login-logo {
+      display: block;
+      width: 80px;
+      height: auto;
+      margin: 0 auto 20px;
+      border-radius: 16px;
+    }
+
+    .login-box h2 {
+      margin: 0 0 8px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .login-box p {
+      margin: 0 0 28px;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    #loginError {
+      color: #ff6b6b;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--white);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: var(--shadow-lg);
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.error {
+      background: var(--red);
+    }
+
+    /* Responsividade Fina */
+    @media (max-width: 640px) {
+      header { padding: 12px 16px; }
+      main { padding: 20px 16px; }
+      .brand-title p { display: none; }
+      .btn-calendly-header span { display: none; }
+      .btn-calendly-header { padding: 8px; border-radius: 50%; }
+      .stat-card { padding: 16px 18px; }
+      .stat-value { font-size: 1.7rem; }
+      .stat-icon { width: 40px; height: 40px; }
+      .modal-actions { flex-direction: column; }
+    }
+    .summary-bar{grid-template-columns:repeat(3,1fr)}
+    @media(min-width:920px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .stat-icon.blue{background:var(--blue-light);color:var(--blue)}
+    .modal{max-width:520px;max-height:92vh;overflow-y:auto}
+    .modal-actions{flex-wrap:wrap}.modal-actions .btn{min-width:110px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{flex:1;min-width:46px;text-align:center;padding:9px 6px;border:1px solid var(--border);border-radius:99px;font-size:.78rem;font-weight:800;color:var(--text-muted);background:var(--background);cursor:pointer;user-select:none;transition:all .2s}
+    .chip.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+    .hint{font-size:.78rem;font-weight:700;color:var(--blue);margin-top:6px}
+    .badge.agendado{background:var(--blue-light);color:var(--blue);border:1px solid var(--border-strong)}
+    .badge.fim{background:var(--blue-soft);color:var(--text-muted);border:1px solid var(--border)}
+    .card.agendado::before{background:var(--blue)}
+    .empty{grid-column:1/-1;text-align:center;color:var(--text-muted);font-weight:700;padding:28px}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .toolbar .input-field{flex:1;min-width:160px}.toolbar .btn{flex:none;padding:13px 22px}
+    .tbl-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+    table.hist{width:100%;border-collapse:collapse;font-size:.82rem}
+    .hist th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);padding:14px 16px;border-bottom:1px solid var(--border)}
+    .hist td{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600}
+    .hist tr.row{cursor:pointer}.hist tr.row:hover{background:var(--blue-soft)}
+    .nav-btn.new{color:#061b00;background:var(--green)}
+    #printArea{display:none}
+    @media(max-width:640px){.stat-icon{display:none}.nav-bar{gap:2px}.nav-btn{padding:8px 9px}.row2{gap:8px}}
+    @media print{
+      body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000}body{padding:0;background:#fff}
+      .pt{width:100%;border-collapse:collapse}.pt th,.pt td{border:1px solid #000;padding:6px 8px;font-size:12px;text-align:left}
+      .sig{display:flex;gap:24px;margin-top:56px}.sig div{flex:1;border-top:1px solid #000;padding-top:6px;font-size:11px;text-align:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-accent"></div>
+
+  <div id="login-screen">
+    <div class="login-box">
+      <img src="logo.png" alt="Logo" class="login-logo" onerror="this.style.display='none'">
+      <h2>GESTÃO DE NOTEBOOKS<br>BIBLIOTECA UNIFACISA</h2>
+      <p>Acesse o painel de controle</p>
+      <input type="password" id="passInput" class="input-field" placeholder="Digite a senha" style="background: rgba(255,255,255,0.95); color: #000; text-align: center; font-weight: 800;">
+      <button id="btnLogin" class="btn btn-primary" style="width: 100%; margin-top: 16px;">ENTRAR</button>
+      <div id="loginError">Senha incorreta. Tente novamente.</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand-group">
+      <div class="brand-symbol">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+      </div>
+      <div class="brand-title">
+        <h1>GESTÃO DE NOTEBOOKS</h1>
+        <p>BIBLIOTECA | UNIFACISA</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="https://calendly.com/app/scheduled_events/user/me" target="_blank" rel="noopener noreferrer" class="btn-calendly-header">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg>
+        <span>Abrir Calendly</span>
+      </a>
+      <div class="status-badge"><div class="dot" id="statusDot"></div><span id="statusText">Sincronizado</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewHome">
+      <div class="summary-bar">
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">Disponíveis agora</span><span class="stat-value" id="countLivre">0</span></div>
+          <div class="stat-icon green"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div></div>
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">Em uso agora</span><span class="stat-value" id="countUso">0</span></div>
+          <div class="stat-icon red"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div>
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">Agendamentos</span><span class="stat-value" id="countAgend">0</span></div>
+          <div class="stat-icon blue"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg></div></div>
+      </div>
+      <div class="section-header"><h2>Em uso agora</h2><div class="line"></div></div>
+      <div id="gridUso" class="grid"></div>
+      <div class="section-header"><h2>Agendados</h2><div class="line"></div></div>
+      <div id="gridAgend" class="grid"></div>
+    </div>
+
+    <div id="viewHist" hidden>
+      <div class="section-header" style="margin-top:0"><h2>Histórico de agendamentos</h2><div class="line"></div></div>
+      <div class="toolbar">
+        <input id="hBusca" class="input-field" placeholder="Buscar por nome, curso ou sala" oninput="renderHist()">
+        <select id="hStatus" class="input-field" style="flex:none;width:auto" onchange="renderHist()">
+          <option value="">Todos os status</option><option value="uso">Em uso</option><option value="agendado">Agendado</option><option value="concluido">Concluído</option><option value="encerrado">Encerrado</option>
+        </select>
+        <button class="btn btn-warning" onclick="printHist()">Imprimir</button>
+      </div>
+      <div class="tbl-wrap"><table class="hist"><thead><tr><th>Período</th><th>Responsável</th><th>Curso/Setor</th><th>Qtd</th><th>Sala</th><th>Status</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    </div>
+  </main>
+
+  <nav class="nav-bar">
+    <button class="nav-btn active" id="navHome" onclick="showView('home')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Início</span></button>
+    <button class="nav-btn new" onclick="openForm()">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg><span>Novo</span></button>
+    <button class="nav-btn" id="navHist" onclick="showView('hist')">
+      <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 117 7 7 7 0 01-4.95-2.05l-1.42 1.42A9 9 0 1013 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg><span>Histórico</span></button>
+    <button class="nav-btn" onclick="fetchData(true)">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg><span>Atualizar</span></button>
+    <button class="nav-btn" id="navLogout">
+      <svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg><span>Sair</span></button>
+  </nav>
+
+  <div class="modal-overlay" id="modalReserva">
+    <div class="modal">
+      <h2 id="resTitle">Novo agendamento</h2>
+      <form id="formReserva" oninput="refreshDisp()" onsubmit="event.preventDefault(); saveReserva();">
+        <input type="hidden" id="resId">
+        <div class="form-group"><label class="form-label">Solicitante</label>
+          <div class="segmented-control" id="segTipo">
+            <div class="segmented-option selected" data-v="Professor" onclick="setTipo('Professor')">Professor</div>
+            <div class="segmented-option" data-v="Responsável" onclick="setTipo('Responsável')">Responsável</div>
+          </div></div>
+        <div class="form-group"><label class="form-label" id="lblNome" for="resNome">Nome do professor</label>
+          <input type="text" id="resNome" class="input-field" placeholder="Ex: Maria Oliveira"></div>
+        <div class="form-group" id="grpCurso"><label class="form-label" for="resCurso">Curso</label><select id="resCurso" class="input-field"></select></div>
+        <div class="form-group" id="grpSetor" hidden><label class="form-label" for="resSetor">Setor</label><input type="text" id="resSetor" class="input-field" placeholder="Ex: Secretaria Acadêmica"></div>
+        <div class="form-group row2">
+          <div><label class="form-label" for="resDe">Empréstimo de</label><input type="date" id="resDe" class="input-field"></div>
+          <div><label class="form-label" for="resAte">Até</label><input type="date" id="resAte" class="input-field"></div>
+        </div>
+        <div class="form-group row2">
+          <div><label class="form-label" for="resHi">Hora de retirada</label><input type="time" id="resHi" class="input-field"></div>
+          <div><label class="form-label" for="resHf">Hora de devolução</label><input type="time" id="resHf" class="input-field"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Dias da semana</label><div class="chips" id="diasBox"></div></div>
+        <div class="form-group"><label class="form-label" for="resQtd">Quantidade de notebooks</label>
+          <input type="number" id="resQtd" class="input-field" min="1" placeholder="Ex: 20"><div class="hint" id="dispInfo"></div></div>
+        <div class="form-group"><label class="form-label" for="resSala">Sala</label><select id="resSala" class="input-field" onchange="toggleOutro()"></select></div>
+        <div class="form-group" id="grpOutro" hidden><label class="form-label" for="resOutro">Especifique a sala</label><input type="text" id="resOutro" class="input-field" placeholder="Ex: Laboratório 3"></div>
+        <div class="form-group"><label class="form-label" for="resObs">Observação</label><textarea id="resObs" class="input-field" rows="2" placeholder="Detalhes adicionais (opcional)"></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalReserva')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSave">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalDetails">
+    <div class="modal">
+      <h2 id="detTitle">Agendamento</h2>
+      <div class="detail-card" id="detBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalDetails')">Fechar</button>
+        <button type="button" class="btn btn-secondary" onclick="printFicha()">Imprimir</button>
+        <button type="button" class="btn btn-warning" id="btnEdit" onclick="openForm(curId)">Editar</button>
+        <button type="button" class="btn btn-danger" id="btnLiberar" onclick="endLoan()">Encerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="printArea"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPGPtuIJvnBvCLmlTQDxYSz4vwHzLS1epDynmHnXOK1wFDFTutJzkk_jgLVyeeVl5r/exec";
+    const TOTAL = 70, DN = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+    const SALAS = ["1º andar","2º andar","Térreo","1º subsolo","2º subsolo","Arena","Outros"];
+    const CURSOS = {"Saúde":["Biomedicina","Educação Física","Enfermagem","Farmácia","Fisioterapia","Medicina","Medicina Veterinária","Nutrição","Odontologia","Psicologia"],
+      "Negócios":["Administração","Ciências Contábeis","Gestão Comercial","Gestão de RH","Gestão Financeira","Gestão Pública","Logística","Marketing","Processos Gerenciais"],
+      "Tecnologia":["Análise e Desenvolvimento de Sistemas","Ciência da Computação","Design Gráfico Digital","Inteligência Artificial","Jogos Digitais","Sistemas de Informação"],
+      "Engenharias":["Arquitetura e Urbanismo","Engenharia Civil"],"Jurídica":["Direito"]};
+    const ST = {uso:"Em uso",agendado:"Agendado",concluido:"Concluído",encerrado:"Encerrado"};
+    const BC = {uso:"ocupada",agendado:"agendado",concluido:"fim",encerrado:"fim"};
+    const $ = id => document.getElementById(id);
+    let pass = sessionStorage.getItem("app_senha") || "", lista = [], last = "", busy = false, fetching = false, view = "home", curId = "", timer, toastTimer;
+
+    /* ---------- utilitários ---------- */
+    const esc = t => String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+    const hm = d => d.toTimeString().slice(0,5);
+    const br = s => s.split("-").reverse().join("/");
+    const dt = b => b.de === b.ate ? br(b.de) : `${br(b.de)} a ${br(b.ate)}`;
+    const diasTxt = b => { const d = b.dias.split(","); return d.length === 7 ? "Todos os dias" : d.map(i => DN[i]).join(", "); };
+    const localTxt = b => b.local === "Outros" ? "Outros: " + b.localOutro : b.local;
+    const cur = () => lista.find(b => b.id === curId);
+    function datas(de, ate) { const r = []; for (const d = new Date(de + "T12:00:00"); iso(d) <= ate && r.length < 800; d.setDate(d.getDate() + 1)) r.push([iso(d), d.getDay()]); return r; }
+
+    /* Pico de notebooks em uso simultâneo durante o período de n (mesma lógica do servidor) */
+    function pico(n, o) {
+      let p = 0; const ds = n.dias.split(",");
+      datas(n.de, n.ate).forEach(([d, w]) => {
+        if (!ds.includes("" + w)) return;
+        const a = o.filter(x => x.de <= d && x.ate >= d && x.dias.split(",").includes("" + w) && x.hIni < n.hFim && n.hIni < x.hFim);
+        [n.hIni, ...a.map(x => x.hIni)].filter(t => t >= n.hIni).forEach(t => {
+          p = Math.max(p, a.filter(x => x.hIni <= t && t < x.hFim).reduce((s, x) => s + x.qtd, 0));
+        });
+      });
+      return p;
+    }
+    function estado(b) {
+      if (b.status === "ENCERRADO") return "encerrado";
+      const n = new Date(), d = iso(n), t = hm(n);
+      if (b.ate < d || (b.ate === d && t >= b.hFim)) return "concluido";
+      if (b.de <= d && b.dias.split(",").includes("" + n.getDay()) && b.hIni <= t && t < b.hFim) return "uso";
+      return "agendado";
+    }
+
+    /* ---------- login / rede ---------- */
+    if (pass) { $("login-screen").style.display = "none"; startApp(); }
+    $("btnLogin").onclick = doLogin;
+    $("passInput").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+    async function doLogin() {
+      const p = $("passInput").value.trim(); if (!p) return;
+      $("btnLogin").textContent = "Verificando...";
+      const r = await callApi({ action: "login", senha: p });
+      if (r && r.sucesso) { pass = p; sessionStorage.setItem("app_senha", p); $("login-screen").style.display = "none"; startApp(); }
+      else { $("loginError").style.display = "block"; $("btnLogin").textContent = "ENTRAR"; }
+    }
+    $("navLogout").onclick = () => { if (confirm("Deseja encerrar a sessão?")) { clearTimeout(timer); sessionStorage.removeItem("app_senha"); location.reload(); } };
+    async function callApi(payload) {
+      try { const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }); return await res.json(); }
+      catch (e) { console.error("Erro de rede:", e); return null; }
+    }
+    function startApp() { fetchData(); (function loop() { timer = setTimeout(() => { fetchData(); loop(); }, 5000); })(); }
+    function showToast(msg, err) {
+      const el = $("toast"); el.textContent = msg; el.className = err ? "show error" : "show";
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.className = "", 2400);
+    }
+    async function fetchData(manual) {
+      if (fetching || (busy && !manual)) return;
+      fetching = true;
+      if (manual) { $("statusDot").classList.add("sync"); $("statusText").textContent = "Sincronizando"; }
+      const r = await callApi({ action: "listar", senha: pass });
+      fetching = false; $("statusDot").classList.remove("sync"); $("statusText").textContent = "Sincronizado";
+      if (r && r.sucesso) { const s = JSON.stringify(r.agendamentos); if (s !== last) { last = s; lista = r.agendamentos; } render(); }
+    }
+
+    /* ---------- telas ---------- */
+    function showView(v) {
+      view = v; $("viewHome").hidden = v !== "home"; $("viewHist").hidden = v !== "hist";
+      $("navHome").classList.toggle("active", v === "home"); $("navHist").classList.toggle("active", v === "hist");
+      render(); scrollTo(0, 0);
+    }
+    function card(b) {
+      const u = estado(b) === "uso";
+      return `<div class="card ${u ? "ocupada" : "agendado"}" onclick="openDet('${b.id}')">
+        <div class="card-top"><h3 class="card-title">${esc(b.nome)}</h3><span class="badge ${u ? "ocupada" : "agendado"}">${u ? "Em uso" : "Agendado"}</span></div>
+        <div class="card-body"><strong>${esc(b.curso)}</strong>
+          <span class="card-info-chip">${b.qtd} notebooks</span><span class="card-info-chip">${esc(localTxt(b))}</span>
+          <span class="card-info-chip">${dt(b)}</span><span class="card-info-chip">${b.hIni}–${b.hFim}</span><span class="card-info-chip">${diasTxt(b)}</span></div></div>`;
+    }
+    function render() {
+      if (view === "hist") return renderHist();
+      const uso = [], ag = [];
+      lista.forEach(b => { const e = estado(b); if (e === "uso") uso.push(b); else if (e === "agendado") ag.push(b); });
+      ag.sort((a, b) => (a.de + a.hIni).localeCompare(b.de + b.hIni));
+      const emUso = uso.reduce((s, b) => s + b.qtd, 0);
+      $("countLivre").textContent = TOTAL - emUso; $("countUso").textContent = emUso; $("countAgend").textContent = ag.length;
+      $("gridUso").innerHTML = uso.map(card).join("") || '<div class="empty">Nenhum notebook em uso no momento</div>';
+      $("gridAgend").innerHTML = ag.map(card).join("") || '<div class="empty">Nenhum agendamento futuro. Toque em Novo para criar.</div>';
+    }
+
+    /* ---------- detalhes ---------- */
+    function linhas(b) {
+      const p = b.tipo === "Professor";
+      return [[p ? "Professor" : "Responsável", b.nome], [p ? "Curso" : "Setor", b.curso], ["Quantidade", b.qtd + " notebooks"], ["Sala", localTxt(b)],
+        ["Período", dt(b)], ["Horário", `${b.hIni} às ${b.hFim}`], ["Dias", diasTxt(b)], ["Status", ST[estado(b)]], ["Observação", b.obs || "—"]];
+    }
+    function openDet(id) {
+      curId = id; const b = cur(), e = estado(b);
+      $("detTitle").textContent = "Agendamento — " + ST[e];
+      $("detBody").innerHTML = linhas(b).map(l => `<div class="detail-row"><span class="detail-label">${l[0]}</span><span class="detail-value">${esc(l[1])}</span></div>`).join("");
+      $("btnEdit").style.display = b.status === "ENCERRADO" ? "none" : "";
+      $("btnLiberar").style.display = (e === "uso" || e === "agendado") ? "" : "none";
+      $("modalDetails").classList.add("open");
+    }
+    function closeModal(id) { $(id).classList.remove("open"); }
+    async function endLoan() {
+      if (busy || !confirm("Encerrar este empréstimo e liberar os notebooks?")) return;
+      busy = true; const r = await callApi({ action: "encerrar", senha: pass, id: curId }); busy = false;
+      closeModal("modalDetails");
+      if (r && r.sucesso) { showToast("Notebooks liberados"); fetchData(true); } else showToast(r && r.mensagem || "Erro ao encerrar. Tente de novo.", true);
+    }
+
+    /* ---------- formulário ---------- */
+    $("resCurso").innerHTML = '<option value="">Selecione o curso</option>' + Object.entries(CURSOS).map(([g, c]) => `<optgroup label="${g}">${c.map(x => `<option>${x}</option>`).join("")}</optgroup>`).join("");
+    $("resSala").innerHTML = '<option value="">Selecione o local</option>' + SALAS.map(s => `<option>${s}</option>`).join("");
+    $("diasBox").innerHTML = DN.map((d, i) => `<span class="chip" data-d="${i}" onclick="this.classList.toggle('selected');refreshDisp()">${d}</span>`).join("");
+    const tipoAtual = () => document.querySelector("#segTipo .selected").dataset.v;
+    function toggleOutro() { $("grpOutro").hidden = !($("resSala").value === "Outros" && tipoAtual() === "Professor"); }
+    function setTipo(t) {
+      document.querySelectorAll("#segTipo .segmented-option").forEach(o => o.classList.toggle("selected", o.dataset.v === t));
+      const p = t === "Professor";
+      $("lblNome").textContent = p ? "Nome do professor" : "Nome do responsável";
+      $("grpCurso").hidden = !p; $("grpSetor").hidden = p;
+      const o = [...$("resSala").options].find(x => x.value === "Outros"); o.hidden = o.disabled = !p;
+      if (!p && $("resSala").value === "Outros") $("resSala").value = "";
+      toggleOutro();
+    }
+    function getForm() {
+      const p = tipoAtual() === "Professor", s = $("resSala").value;
+      return { id: $("resId").value, tipo: tipoAtual(), nome: $("resNome").value.trim(), curso: (p ? $("resCurso").value : $("resSetor").value).trim(),
+        qtd: +$("resQtd").value || 0, local: s, localOutro: p && s === "Outros" ? $("resOutro").value.trim() : "", de: $("resDe").value, ate: $("resAte").value,
+        hIni: $("resHi").value, hFim: $("resHf").value, dias: [...document.querySelectorAll(".chip.selected")].map(c => c.dataset.d).join(","), obs: $("resObs").value.trim() };
+    }
+    function disp(f) {
+      if (!f.de || !f.ate || f.de > f.ate || !f.hIni || !f.hFim || f.hIni >= f.hFim || !f.dias) return null;
+      return TOTAL - pico(f, lista.filter(b => b.id !== f.id && b.status !== "ENCERRADO"));
+    }
+    function refreshDisp() {
+      const d = disp(getForm());
+      $("dispInfo").textContent = d === null ? "Informe período, horário e dias para ver a disponibilidade" : `Disponíveis neste período: ${d} de ${TOTAL}`;
+      if (d !== null) $("resQtd").max = d;
+    }
+    function openForm(id) {
+      const b = lista.find(x => x.id === id); closeModal("modalDetails");
+      $("resTitle").textContent = b ? "Editar agendamento" : "Novo agendamento";
+      $("resId").value = b ? b.id : ""; setTipo(b ? b.tipo : "Professor");
+      $("resNome").value = b ? b.nome : "";
+      $("resCurso").value = b && b.tipo === "Professor" ? b.curso : ""; $("resSetor").value = b && b.tipo !== "Professor" ? b.curso : "";
+      const h = iso(new Date());
+      $("resDe").value = b ? b.de : h; $("resAte").value = b ? b.ate : h; $("resHi").value = b ? b.hIni : "08:00"; $("resHf").value = b ? b.hFim : "12:00";
+      const ds = b ? b.dias.split(",") : ["0","1","2","3","4","5","6"];
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("selected", ds.includes(c.dataset.d)));
+      $("resSala").value = b ? b.local : ""; $("resOutro").value = b ? b.localOutro : ""; toggleOutro();
+      $("resQtd").value = b ? b.qtd : ""; $("resObs").value = b ? b.obs : "";
+      refreshDisp(); $("modalReserva").classList.add("open");
+    }
+    function validar(f) {
+      const d = disp(f);
+      if (!f.nome) return "Informe o nome";
+      if (!f.curso) return f.tipo === "Professor" ? "Selecione o curso" : "Informe o setor";
+      if (!f.de || !f.ate || f.de > f.ate) return "Período inválido";
+      if (!f.hIni || !f.hFim || f.hIni >= f.hFim) return "Horário inválido";
+      if (!f.dias || !datas(f.de, f.ate).some(x => f.dias.split(",").includes("" + x[1]))) return "Escolha ao menos um dia dentro do período";
+      if (!f.local) return "Selecione a sala";
+      if (f.local === "Outros" && !f.localOutro) return "Especifique a sala";
+      if (f.qtd < 1) return "Informe a quantidade";
+      if (f.qtd > d) return `Só há ${d} notebooks disponíveis neste período`;
+    }
+    async function saveReserva() {
+      if (busy) return;
+      const f = getForm(), erro = validar(f); if (erro) return showToast(erro, true);
+      busy = true; $("btnSave").disabled = true;
+      const r = await callApi({ action: "salvar", senha: pass, agendamento: f });
+      busy = false; $("btnSave").disabled = false;
+      if (r && r.sucesso) { closeModal("modalReserva"); showToast(f.id ? "Agendamento atualizado" : "Agendamento criado"); fetchData(true); }
+      else showToast(r && r.mensagem || "Erro ao salvar. Tente de novo.", true);
+    }
+
+    /* ---------- histórico e impressão ---------- */
+    function histRows() {
+      const q = $("hBusca").value.toLowerCase(), s = $("hStatus").value;
+      return lista.filter(b => (!s || estado(b) === s) && (b.nome + b.curso + localTxt(b)).toLowerCase().includes(q))
+        .sort((a, b) => b.de.localeCompare(a.de) || b.hIni.localeCompare(a.hIni));
+    }
+    function renderHist() {
+      $("histBody").innerHTML = histRows().map(b => { const e = estado(b);
+        return `<tr class="row" onclick="openDet('${b.id}')"><td>${dt(b)}<br><small>${b.hIni}–${b.hFim}</small></td><td>${esc(b.nome)}</td><td>${esc(b.curso)}</td><td>${b.qtd}</td><td>${esc(localTxt(b))}</td><td><span class="badge ${BC[e]}">${ST[e]}</span></td></tr>`;
+      }).join("") || '<tr><td colspan="6" class="empty">Nenhum registro encontrado</td></tr>';
+    }
+    const PH = t => `<h1 style="font:800 18px Sora,sans-serif;margin:0">${t}</h1><p style="margin:2px 0 16px;font-size:12px">Biblioteca UniFACISA — emitido em ${new Date().toLocaleString("pt-BR")}</p>`;
+    function printDoc(h) { $("printArea").innerHTML = h; window.print(); }
+    function printFicha() {
+      const b = cur();
+      printDoc(PH("Termo de Empréstimo de Notebooks") + `<table class="pt">${linhas(b).map(l => `<tr><th style="width:32%">${l[0]}</th><td>${esc(l[1])}</td></tr>`).join("")}</table>
+        <p style="margin:18px 0;font-size:12px">Declaro ter recebido os equipamentos acima em perfeito estado, responsabilizando-me por sua guarda, uso adequado e devolução no prazo combinado.</p>
+        <div class="sig"><div>Responsável pelo empréstimo</div><div>Biblioteca (entrega)</div><div>Biblioteca (devolução)<br>Data: ___/___/_____</div></div>
+        <p style="font-size:10px;margin-top:24px">Código: ${esc(b.id)}</p>`);
+    }
+    function printHist() {
+      printDoc(PH("Histórico de Agendamentos de Notebooks") + `<table class="pt"><tr><th>Período</th><th>Horário</th><th>Responsável</th><th>Curso/Setor</th><th>Qtd</th><th>Sala</th><th>Status</th></tr>${
+        histRows().map(b => `<tr><td>${dt(b)}</td><td>${b.hIni}–${b.hFim}</td><td>${esc(b.nome)}</td><td>${esc(b.curso)}</td><td>${b.qtd}</td><td>${esc(localTxt(b))}</td><td>${ST[estado(b)]}</td></tr>`).join("")}</table>`);
+    }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  </script>
+</body>
+</html>
