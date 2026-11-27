@@ -1,4 +1,4 @@
-const CACHE_NAME = "notebooks-v2"; // Incremente esse número a cada novo deploy (ex: v6, v7...)
+const CACHE_NAME = "notebooks-v4"; // Incremente esse número a cada novo deploy (ex: v6, v7...)
 const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png"];
 
 self.addEventListener("install", (e) => {
